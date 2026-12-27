@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151d2c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>FitTrack — Nutrition & Musculation</title>
+<style>
+:root{--bg:#0d1420;--panel:#151f2f;--panel2:#202d40;--text:#f4f7fb;--muted:#aab6c7;--accent:#b5ed58;--line:#344257;--danger:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:24px max(18px,calc((100% - 900px)/2));background:linear-gradient(135deg,#18263a,#111824);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.logo{background:var(--accent);color:#17220a;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:23px;font-weight:900}
+h1{font-size:1.35rem;margin:0}header p{color:var(--muted);margin:3px 0 0;font-size:.86rem}
+main{max-width:900px;margin:auto;padding:18px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#19220d;font-weight:700}
+button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.danger{background:#45232b;color:#ffdce0}
+.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--accent);color:#19220d;border-color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin-bottom:15px}
+h2{font-size:1.1rem;margin:0 0 14px}h3{font-size:1rem;margin:0 0 8px}.muted{color:var(--muted);font-size:.9rem}.big{font-size:2rem;font-weight:800;letter-spacing:-.04em}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{display:block;color:var(--muted);font-size:.85rem;margin-bottom:5px}input,select{width:100%;padding:11px 12px;border-radius:10px;background:#0e1725;border:1px solid var(--line);color:var(--text);min-width:0}
+.field{margin-bottom:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.stack{display:grid;gap:10px}
+.progress{height:8px;border-radius:99px;background:#303c4d;overflow:hidden;margin:10px 0}.progress span{height:100%;display:block;background:var(--accent);width:0}
+.macro{margin:14px 0}.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}
+.item small{display:block;color:var(--muted)}.item .right{text-align:right;white-space:nowrap}.item button{padding:7px 9px;margin-left:5px}
+.list-empty{padding:18px;text-align:center;color:var(--muted);background:#101927;border-radius:12px}
+canvas{width:100%;height:220px;display:block;background:#101927;border-radius:12px}
+footer{max-width:900px;margin:auto;padding:4px 18px 26px;color:var(--muted);font-size:.8rem}
+.notice{border-left:3px solid var(--accent);padding:10px 12px;background:#202b38;border-radius:0 9px 9px 0;color:#dce5ef;font-size:.9rem}
+@media(max-width:520px){main{padding:12px}.panel{padding:14px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid3 input{padding:10px 7px}.big{font-size:1.65rem}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">F</div><div><h1>FITTRACK</h1><p>NUTRITION · MUSCULATION · PROGRESSION</p></div></div></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="nutrition">Nutrition</button><button class="tab" data-tab="training">Musculation</button><button class="tab" data-tab="progress">Progression</button>
+</div>
+<section id="nutrition" class="screen">
+<div class="panel">
+<div class="row"><div><div class="muted">Calories consommées aujourd'hui</div><div class="big"><span id="kcalTotal">0</span> <span class="muted">/ <span id="targetDisplay">2400</span> kcal</span></div></div><div style="font-size:2rem">🔥</div></div>
+<div class="progress"><span id="calBar"></span></div><div class="muted"><span id="remaining">2400</span> kcal restantes selon ton objectif.</div>
+<div class="macro"><div class="row"><span>Protéines</span><span id="pTotal">0 / 160 g</span></div><div class="progress"><span id="pBar"></span></div></div>
+<div class="macro"><div class="row"><span>Glucides</span><span id="cTotal">0 / 316 g</span></div><div class="progress"><span id="cBar"></span></div></div>
+<div class="macro"><div class="row"><span>Lipides</span><span id="fTotal">0 / 75 g</span></div><div class="progress"><span id="fBar"></span></div></div>
+</div>
+<div class="panel"><h2>Ajouter un repas</h2>
+<form id="mealForm">
+<div class="field"><label for="mealName">Aliment / repas</label><input id="mealName" required placeholder="Ex. Poulet, riz et légumes"></div>
+<div class="field"><label for="mealKcal">Calories (kcal)</label><input id="mealKcal" type="number" min="0" required value="0"></div>
+<div class="grid3">
+<div class="field"><label for="mealP">Protéines (g)</label><input id="mealP" type="number" min="0" value="0"></div>
+<div class="field"><label for="mealC">Glucides (g)</label><input id="mealC" type="number" min="0" value="0"></div>
+<div class="field"><label for="mealF">Lipides (g)</label><input id="mealF" type="number" min="0" value="0"></div>
+</div><button type="submit">+ Ajouter le repas</button>
+</form></div>
+<div class="panel"><div class="row"><h2>Repas du jour</h2><button class="secondary" id="clearMeals">Effacer</button></div><div id="mealList" class="list-empty">Aucun repas enregistré aujourd'hui.</div></div>
+<div class="panel"><h2>Objectifs nutritionnels</h2><div class="grid">
+<div class="field"><label for="targetKcal">Calories / jour</label><input id="targetKcal" type="number" min="1" value="2400"></div>
+<div class="field"><label for="targetProt">Protéines (g)</label><input id="targetProt" type="number" min="1" value="160"></div>
+<div class="field"><label for="targetCarbs">Glucides (g)</label><input id="targetCarbs" type="number" min="1" value="316"></div>
+<div class="field"><label for="targetFat">Lipides (g)</label><input id="targetFat" type="number" min="1" value="75"></div>
+</div><button class="secondary" id="saveTargets">Enregistrer les objectifs</button></div>
+</section>
+<section id="training" class="screen" hidden>
+<div class="panel"><h2>Enregistrer un exercice</h2>
+<form id="workoutForm">
+<div class="field"><label for="session">Séance</label><select id="session"><option>Haut du corps</option><option>Bas du corps</option><option>Push</option><option>Pull</option><option>Jambes</option><option>Full body</option></select></div>
+<div class="field"><label for="exercise">Exercice</label><input id="exercise" required placeholder="Ex. Développé couché"></div>
+<div class="grid3">
+<div class="field"><label for="sets">Séries</label><input id="sets" type="number" min="1" value="3" required></div>
+<div class="field"><label for="reps">Répétitions</label><input id="reps" type="number" min="1" value="10" required></div>
+<div class="field"><label for="load">Charge (kg)</label><input id="load" type="number" min="0" step="0.5" value="20" required></div>
+</div><button type="submit">+ Enregistrer l'exercice</button>
+</form></div>
+<div class="panel"><div class="row"><h2>Historique d'entraînement</h2><button class="secondary" id="clearWorkouts">Effacer</button></div><div id="workoutList" class="list-empty">Aucun exercice enregistré.</div></div>
+<div class="panel"><h2>Séances de cette semaine</h2><p class="muted">Coche les séances terminées. Tu peux viser 4 séances pendant les examens et en faire une cinquième si tu récupères bien.</p><div id="weekChecks" class="stack"></div><button class="secondary" id="resetWeek" style="margin-top:12px">Nouvelle semaine</button></div>
+</section>
+<section id="progress" class="screen" hidden>
+<div class="panel"><h2>Enregistrer ton poids</h2><form id="weightForm"><div class="grid"><div class="field"><label for="weightDate">Date</label><input id="weightDate" type="date" required></div><div class="field"><label for="weightValue">Poids (kg)</label><input id="weightValue" type="number" min="1" max="500" step="0.1" value="81" required></div></div><button type="submit">Enregistrer le poids</button></form></div>
+<div class="panel"><h2>Évolution du poids</h2><canvas id="weightChart" width="800" height="300" aria-label="Graphique du poids"></canvas><div id="weightList"></div><button class="secondary" id="clearWeights" style="margin-top:10px">Effacer l'historique du poids</button></div>
+<div class="panel"><h2>Activité quotidienne</h2><div class="field"><label for="steps">Pas par jour (estimation)</label><input id="steps" type="number" min="0" max="100000" value="6000"></div><button class="secondary" id="saveSteps">Enregistrer les pas</button><p class="muted" id="stepsSaved">Objectif indicatif : 5 000 à 7 000 pas par jour.</p></div>
+<div class="notice">Le poids varie naturellement d'un jour à l'autre. Regarde plutôt la tendance sur plusieurs semaines que chaque mesure isolée.</div>
+</section>
+</main>
+<footer>Les données restent sur cet appareil dans ce navigateur. Exporte régulièrement une sauvegarde si tu ne veux pas risquer de perdre tes données. Les calories de maintien sont des estimations, à ajuster selon l'évolution réelle de ton poids et de ton énergie.</footer>
+<script src="app.js"></script>
+</body></html>
